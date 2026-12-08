@@ -19,9 +19,11 @@ BUNDLED_SOURCE = Path(__file__).resolve().parent / "dashboard.json"
 EXPORTER_SOURCE = Path(__file__).resolve().parent.parent / "outputs" / "dashboard" / "dashboard.json"
 DEFAULT_SOURCE = BUNDLED_SOURCE if BUNDLED_SOURCE.exists() else EXPORTER_SOURCE
 DATA_SOURCE = os.environ.get("DASHBOARD_DATA", str(DEFAULT_SOURCE))
+REPOSITORY_URL = "https://github.com/kwakye02/gb-demand-forecasting"
 REQUEST_TIMEOUT_SECONDS = 20
 SCHEMA_VERSION = 1
 MW_PER_GW = 1000
+CHART_DAYS = 14
 
 MODEL_COLOUR = "#1565c0"
 NESO_COLOUR = "#e08a1e"
@@ -123,13 +125,26 @@ def forecast_figure(latest_forecast):
 
 def accuracy_figure(daily_scores):
     scores = pd.DataFrame(daily_scores)
-    days = pd.to_datetime(scores["date"]).dt.strftime("%d %b")
+    scores["date"] = pd.to_datetime(scores["date"])
+    # One row per calendar day, so a day without a score shows as an empty row.
+    days = pd.date_range(end=scores["date"].max(), periods=CHART_DAYS)
+    days = days[days >= scores["date"].min()]
+    scores = scores.set_index("date").reindex(days)
+    labels = days.strftime("%a %d %b")
     figure = go.Figure()
-    figure.add_bar(x=days, y=scores["mae"], name="Our model", marker_color=MODEL_COLOUR)
-    figure.add_bar(x=days, y=scores["neso_mae"], name="NESO", marker_color=NESO_COLOUR)
-    figure.update_layout(barmode="group")
-    figure.update_xaxes(type="category", tickangle=0)
-    return style_figure(figure, "Mean absolute error (MW)")
+    figure.add_bar(y=labels, x=scores["mae"], name="Our model", orientation="h",
+                   marker_color=MODEL_COLOUR, hovertemplate="%{x:.0f} MW")
+    figure.add_bar(y=labels, x=scores["neso_mae"], name="NESO", orientation="h",
+                   marker_color=NESO_COLOUR, hovertemplate="%{x:.0f} MW")
+    style_figure(figure, height=100 + 32 * len(days))
+    figure.update_layout(barmode="group", bargap=0.3, hovermode="y unified",
+                         xaxis_title="Mean absolute error (MW)",
+                         margin={"l": 88, "r": 16, "t": 16, "b": 48},
+                         legend={"orientation": "h", "x": 0, "y": 1, "yanchor": "bottom"})
+    figure.update_xaxes(showgrid=True, gridcolor=GRID_COLOUR)
+    # Newest day at the top.
+    figure.update_yaxes(type="category", showgrid=False, ticksuffix="  ")
+    return figure
 
 
 def day_review_figure(day_rows):
@@ -191,6 +206,8 @@ def accuracy_section(daily_scores):
             ],
             style=ROW_STYLE,
         ),
+        html.Div(f"Daily error, last {CHART_DAYS} days",
+                 style={"fontSize": "13px", "color": MUTED_COLOUR, "marginTop": "8px"}),
         dcc.Graph(figure=accuracy_figure(daily_scores), config=GRAPH_CONFIG),
     )
 
@@ -234,7 +251,16 @@ def status_section(status):
 
 def footer():
     return html.P(
-        "NESO forecast: newest version published by 09:00 UK time on the day before.",
+        [
+            "NESO forecast: newest version published by 09:00 UK time on the day before. ",
+            html.A(
+                "Source code on GitHub",
+                href=REPOSITORY_URL,
+                target="_blank",
+                rel="noopener noreferrer",
+                style={"color": MODEL_COLOUR},
+            ),
+        ],
         style={"fontSize": "13px", "color": MUTED_COLOUR, "marginTop": "40px"},
     )
 
