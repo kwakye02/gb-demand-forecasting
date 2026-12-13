@@ -2,8 +2,6 @@ name: daily-forecast
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '45 8 * * *'
 
 permissions:
   id-token: write
