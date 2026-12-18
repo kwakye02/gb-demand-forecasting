@@ -7,6 +7,8 @@ Each forecast uses only information that was available at **08:30 UK time on the
 Nothing published after that is used, in training or in the live run. The job itself starts at
 08:45, after the cutoff.
 
+**Live dashboard:** https://gb-demand-forecast.plotly.app
+
 ## Results
 
 Mean absolute error on National Demand (`ND`), in MW, over every half-hour of the year. The model
@@ -152,9 +154,7 @@ python -m pytest tests
 
 ## Status
 
-## Status
-
 Working: data pipeline, features, model, MLflow registry, live forecast, replay test, live scoring,
 daily cloud run, and a public dashboard.
 
-**Live dashboard:** https://gb-demand-forecast.plotly.app
+
