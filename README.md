@@ -3,8 +3,9 @@
 A day-ahead forecast of Great Britain's national electricity demand, for each half-hour of the day,
 compared with the forecast NESO/Elexon publish for the same day.
 
-Every forecast is made at **08:30 UK time on the day before**. Nothing published after that is
-used, in training or in the live run.
+Each forecast uses only information that was available at **08:30 UK time on the day before**.
+Nothing published after that is used, in training or in the live run. The job itself starts at
+08:45, after the cutoff.
 
 ## Results
 
@@ -18,7 +19,7 @@ is trained only on days before the year it is scored on.
 
 - The model cuts the seasonal-naive error by about 60-65%.
 - NESO's forecast is still 5-7% better. It is the newest version published by 09:00, half an hour
-  after the model's cutoff, and NESO sees data from the whole system.
+  after the model's cutoff.
 - The weather in these scores is the 48-hour-ahead ECMWF forecast, not the weather that actually
   happened, so weather-forecast error is part of the result.
 
@@ -84,17 +85,15 @@ python main.py --skip-download         # only rebuild the processed files
 
 ## Daily run in the cloud
 
-Two GitHub Actions workflows run the pipeline on a clean machine, so nothing depends on a laptop
-being on. Both are started by hand for now, and the daily schedule is added once they run cleanly.
+GitHub Actions runs the pipeline on a clean machine, so nothing depends on a laptop being on.
+`daily-forecast` is started every morning at 08:45 UK time by an AWS EventBridge schedule, which
+calls a small Lambda function that triggers the workflow through GitHub's API. GitHub's own cron
+was not used because its scheduled runs started hours late.
 
 | Workflow | What it does |
 |---|---|
-| `data-refresh` | Restores the raw data from S3, downloads what is new, rebuilds `data/processed/`, saves both back |
-| `daily-forecast` | Does the same refresh, scores finished forecast days, then forecasts tomorrow, saving each result to S3 |
-
-State is kept in a private S3 bucket (`raw/`, `processed/`, `forecasts/`, `scores/`), and the
-workflows use temporary AWS access, so no keys are stored in GitHub. With the raw data in S3, a
-refresh takes about 2 minutes instead of 39.
+| `data-refresh` | Restores the raw data from S3, downloads what is new, rebuilds `data/processed/`, saves both back (started by hand) |
+| `daily-forecast` | Does the same refresh, scores finished forecast days, forecasts tomorrow, saves each result to S3, then publishes the dashboard data |
 
 ## Data
 
