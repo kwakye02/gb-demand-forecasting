@@ -152,4 +152,7 @@ python -m pytest tests
 
 ## Status
 
-Working
+## Status
+
+Working: data pipeline, features, model, MLflow registry, live forecast, replay test, live scoring,
+daily cloud run, and a public dashboard. The model is retrained by hand.
