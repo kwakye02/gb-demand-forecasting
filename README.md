@@ -153,11 +153,4 @@ python -m pytest tests
 
 ## Status
 
-Working: data pipeline, features, model, MLflow registry, live forecast, replay test, live scoring
-against actual demand and the NESO forecast, and a cloud data refresh that rebuilds the dataset on a
-clean runner.
-
-In progress: the daily cloud forecast.
-
-Next: turn on the daily schedule, add periodic retraining, add a rolling MAE to the scores, and
-build a small dashboard.
+Working
