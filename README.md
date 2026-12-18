@@ -18,7 +18,7 @@ is trained only on days before the year it is scored on.
 | 2026 (to early Nov) | 2,111 | **825** | 789 |
 
 - The model cuts the seasonal-naive error by about 60-65%.
-- NESO's forecast is still 5-7% better. It is the newest version published by 09:00, half an hour
+- NESO's forecast is still 4-6% better. It is the newest version published by 09:00, half an hour
   after the model's cutoff.
 - The weather in these scores is the 48-hour-ahead ECMWF forecast, not the weather that actually
   happened, so weather-forecast error is part of the result.
@@ -107,12 +107,12 @@ was not used because its scheduled runs started hours late.
 
 Worth knowing:
 
-- **Gaps.** Elexon had 414 half-hours gaps on 20 days in 2020-2023. They are filled with
+- **Gaps.** Elexon had 414 half-hour gaps on 20 days in 2020-2023. They are filled with
   NESO's published `ND` for the same period (`reference/neso_demand_for_elexon_gaps.csv`) and
   flagged `is_imputed`. Nothing is missing from 2024 onwards.
 - **Benchmark timing.** NESO publishes its full-day forecast at about 08:45, after the 08:30
   prediction time, so the benchmark is the newest version published by 09:00.
-- **Forecast-weather gap.** ECMWF cloud cover is missing from 17 to 22 April 2026 in the Open-Meteo.
+- **Forecast-weather gap.** ECMWF cloud cover is missing from 17 to 22 April 2026 in the Open-Meteo data.
 - **Weather lag.** ERA5 runs about 5 days behind, so training data ends about 5 days before today.
   The live run doesn't need it, since it uses forecast weather and demand up to two days back.
 - **Embedded forecast timing.** NESO re-issues the forecast hourly, and an issue becomes visible
@@ -155,4 +155,6 @@ python -m pytest tests
 ## Status
 
 Working: data pipeline, features, model, MLflow registry, live forecast, replay test, live scoring,
-daily cloud run, and a public dashboard. The model is retrained by hand.
+daily cloud run, and a public dashboard.
+
+**Live dashboard:** https://gb-demand-forecast.plotly.app
